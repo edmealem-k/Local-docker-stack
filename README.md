@@ -7,6 +7,7 @@ Local development infrastructure for apps that need:
 - RabbitMQ
 - PostgreSQL
 - pgvector
+- Keycloak
 
 This stack is designed for local development only and is managed with Docker Compose.
 
@@ -35,6 +36,17 @@ docker compose up -d
 - RabbitMQ: `localhost:5672`
 - RabbitMQ UI: `http://localhost:15672`
 - PostgreSQL: `localhost:5432`
+- Keycloak: `http://localhost:8080`
+- Keycloak Admin: `http://localhost:8080/admin/`
+
+Keycloak local login defaults come from `.env`:
+
+```text
+username: admin
+password: admin
+```
+
+Keycloak stores its internal tables in the separate local database `nexudy_keycloak_db`.
 
 ## Screenshot
 
@@ -79,6 +91,12 @@ docker compose logs -f
 - PostgreSQL extra databases are created from `APP_DATABASES`.
 - The init script runs only on the first Postgres volume initialization.
 - If you change bootstrap DB names later, recreate volumes or create the DBs manually.
+- If an existing Postgres volume is missing the Keycloak DB, create it once:
+
+```bash
+docker compose exec -T postgres psql -U postgres -d postgres -c "CREATE DATABASE nexudy_keycloak_db"
+docker compose restart keycloak
+```
 
 ## Suggested Git Workflow
 
