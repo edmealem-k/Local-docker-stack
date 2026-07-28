@@ -8,6 +8,7 @@ Local development infrastructure for apps that need:
 - PostgreSQL
 - pgvector
 - Keycloak
+- TigerBeetle
 
 This stack is designed for local development only and is managed with Docker Compose.
 
@@ -38,6 +39,7 @@ docker compose up -d
 - PostgreSQL: `localhost:5432`
 - Keycloak: `http://localhost:8080`
 - Keycloak Admin: `http://localhost:8080/admin/`
+- TigerBeetle: `localhost:4555`
 
 Keycloak local login defaults come from `.env`:
 
@@ -61,6 +63,22 @@ Docker stack status from `docker ps`:
 ```bash
 docker compose up -d
 ```
+
+### Start TigerBeetle
+
+Format the local TigerBeetle data volume once:
+
+```bash
+docker compose --profile tigerbeetle-format run --rm tigerbeetle-format
+```
+
+Then start the service:
+
+```bash
+docker compose up -d tigerbeetle
+```
+
+TigerBeetle listens on `localhost:4555` for local apps and tests.
 
 ### Stop
 

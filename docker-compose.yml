@@ -25,7 +25,11 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:5540/ >/dev/null 2>&1 || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O - http://127.0.0.1:5540/ >/dev/null 2>&1 || exit 1",
+        ]
       interval: 20s
       timeout: 10s
       retries: 5
@@ -83,6 +87,9 @@ services:
       KC_DB_URL: jdbc:postgresql://postgres:5432/${KEYCLOAK_DB_NAME}
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # KC_HOSTNAME: https://edmealem-nexudy-sso.shares.zrok.io
+      # KC_HOSTNAME_ADMIN: http://localhost:8080
+      # KC_PROXY_HEADERS: xforwarded
       KC_HTTP_ENABLED: "true"
       KC_HOSTNAME_STRICT: "false"
     ports:
@@ -98,8 +105,46 @@ services:
       start_period: 60s
     restart: unless-stopped
 
+  tigerbeetle-format:
+    image: ${TIGERBEETLE_IMAGE}
+    container_name: tigerbeetle-format
+    command:
+      [
+        "format",
+        "--cluster=0",
+        "--replica=0",
+        "--replica-count=1",
+        "/data/0_0.tigerbeetle",
+      ]
+    volumes:
+      - tigerbeetle_data:/data
+    security_opt:
+      - seccomp=unconfined
+    profiles:
+      - tigerbeetle-format
+
+  tigerbeetle:
+    image: ${TIGERBEETLE_IMAGE}
+    container_name: tigerbeetle
+    command:
+      [
+        "start",
+        "--addresses=0.0.0.0:3000",
+        "/data/0_0.tigerbeetle",
+      ]
+    ports:
+      - "${TIGERBEETLE_PORT}:3000"
+    volumes:
+      - tigerbeetle_data:/data
+    security_opt:
+      - seccomp=unconfined
+    cap_add:
+      - IPC_LOCK
+    restart: unless-stopped
+
 volumes:
   redis_data:
   redisinsight_data:
   rabbitmq_data:
   postgres_data:
+  tigerbeetle_data:
