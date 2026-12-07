@@ -65,6 +65,8 @@ REDIS_IMAGE=redis:8.0-rc1
 REDIS_PORT=6379
 REDISINSIGHT_PORT=5540
 
+MAILPIT_SMTP_AUTH=nexudy-local:change_me
+
 RABBITMQ_IMAGE=rabbitmq:4-management
 RABBITMQ_PORT=5672
 RABBITMQ_UI_PORT=15672
@@ -99,6 +101,12 @@ cp .env.example .env
 Then edit `.env` with your actual local values.
 
 ---
+
+## Local email capture with Mailpit
+
+Mailpit listens on `127.0.0.1:1025` for SMTP and serves its inbox at `http://127.0.0.1:8025`. Both published ports bind only to loopback. SMTP authentication uses `MAILPIT_SMTP_AUTH` from `.env`; change the example credential and configure the same username and password in the Nexudy app and job worker.
+
+For the app and worker, use `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`, `MAIL_SECURE=false`, and `MAIL_REQUIRE_TLS=false`. Set `EMAIL_DELIVERY_MODE=queue` in the app so it publishes messages for the worker. The worker sends those messages to Mailpit. Restart both processes after changing env values. Captured messages are stored in the `mailpit_data` volume and are never relayed to real recipients.
 
 ## The Compose File
 
